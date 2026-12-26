@@ -17,11 +17,9 @@ export default function Token({ live, balance, mined, address }: Props) {
         <img src={live ? "/eth.svg" : "/oriva-logo.svg"} alt="" width={32} height={32} />
         <span>{symbol}</span>
         <b>{amount}</b>
-        <span>{open ? "▴" : "▾"}</span>
       </button>
       {open && (
         <div className="info">
-          <h2>{amount} {symbol}</h2>
           {info.map(([label, value]) => (
             <p key={label}><span>{label}</span><b>{value}</b></p>
           ))}
