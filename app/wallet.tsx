@@ -53,6 +53,7 @@ export default function Wallet({ mode, back }: Props) {
       <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
       <button className="primary" onClick={submit}>Continue</button>
       <button onClick={back}>Back</button>
+      {saved && <button onClick={() => { if (confirm("Remove this wallet from this phone? Without your recovery phrase you will lose access.")) { localStorage.removeItem(KEY); location.reload(); } }}>Forgot password</button>}
       <p>{note}</p>
     </main>
   );

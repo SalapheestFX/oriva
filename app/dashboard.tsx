@@ -25,6 +25,15 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState("");
+  const review = `${net}|${to}|${amount}`;
+  useEffect(() => {
+    let t = setTimeout(() => location.reload(), 300000);
+    const reset = () => { clearTimeout(t); t = setTimeout(() => location.reload(), 300000); };
+    const events = ["pointerdown", "keydown"];
+    events.forEach((e) => window.addEventListener(e, reset));
+    return () => { clearTimeout(t); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, []);
   const live = net === "sepolia";
   const points = (user?.points ?? 0).toFixed(2);
 
@@ -112,7 +121,10 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
             <section className="card">
               <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
               <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              <button className="primary" disabled={busy} onClick={send}>Send now</button>
+              {ask === review && <p className="address">Send {amount} {live ? "ETH" : "OR"} to {to}?</p>}
+              <button className="primary" disabled={busy || !to || !amount} onClick={() => { if (ask !== review) return setAsk(review); setAsk(""); send(); }}>
+                {busy ? "Sending…" : ask === review ? "Confirm send" : "Review"}
+              </button>
             </section>
           )}
           {panel === "receive" && (
