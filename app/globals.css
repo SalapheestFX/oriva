@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 * { box-sizing: border-box; margin: 0; }
 body { color: white; font: 14px/1.5 system-ui, sans-serif; background: #0f8a61; }
 .screen { position: relative; max-width: 420px; height: 100dvh; margin: auto; display: flex; flex-direction: column; }
@@ -163,3 +164,5 @@ button:disabled { opacity: .45; }
 @media (min-width: 700px) {
   .sheet { bottom: 24px; border-radius: 28px; border: 1px solid rgba(255,255,255,.5); }
 }
+body, body * { font-family: 'Outfit', system-ui, sans-serif !important; }
+h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
