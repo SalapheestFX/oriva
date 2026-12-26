@@ -40,7 +40,7 @@ export default function Home() {
         <h2>{slides[active].title}</h2>
         <p>{slides[active].text}</p>
         <div className="dots">
-          {slides.map((s, i) => <span key={s.title} className={i === active ? "on" : ""} />)}
+          {slides.map((s, i) => <span key={s.title} onClick={() => { const c = document.querySelector(".carousel")!; c.scrollTo({ left: i * c.clientWidth, behavior: "smooth" }); }} className={i === active ? "on" : ""} />)}
         </div>
         <button className="primary" onClick={() => setMode("create")}>Create a new wallet</button>
         <button onClick={() => setMode("import")}>I already have a wallet</button>

@@ -154,3 +154,12 @@ button:disabled { opacity: .45; }
 .badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18); }
 .right { text-align: right; }
 .plus { color: #a8ffd4; }
+.screen { max-width: none; width: 100%; }
+.sheet { max-width: 460px; margin: 0 auto; }
+.photo { object-position: center 20%; }
+.dots span { cursor: pointer; }
+.slide:nth-child(3) { background-size: max(170vh, 300vw) auto; }
+.page::before, .dash::before { background-size: max(190vh, 300vw) auto; }
+@media (min-width: 700px) {
+  .sheet { bottom: 24px; border-radius: 28px; border: 1px solid rgba(255,255,255,.5); }
+}
