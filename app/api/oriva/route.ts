@@ -1,17 +1,25 @@
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { Redis } from "@upstash/redis";
 import { verifyMessage } from "ethers";
 
-const FILE = "oriva-db.json";
 type User = { name: string; points: number; lastMine: number; lastTime: number; history: string[] };
 const fail = (error: string) => Response.json({ error }, { status: 400 });
 
 export async function POST(req: Request) {
+  const redis = new Redis({
+    url: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
+  });
+  let locked = false;
   try {
     const { message, signature } = await req.json();
     const address = verifyMessage(message, signature);
     const { action, name, to, amount, time } = JSON.parse(message);
-    if (!(Math.abs(Date.now() - time) < 60000)) return fail("Request expired.");
-    const db: Record<string, User> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
+    if (!(Math.abs(Date.now() - time) < 60000)) return fail("Request expired. Check your phone time.");
+    if (action !== "me") {
+      locked = (await redis.set("oriva-lock", 1, { nx: true, ex: 10 })) === "OK";
+      if (!locked) return fail("Server busy. Try again.");
+    }
+    const db = (await redis.get<Record<string, User>>("oriva-db")) ?? {};
     const me = db[address];
     if (action === "me") return Response.json({ user: me ?? null });
     if (me && time <= me.lastTime) return fail("Duplicate request.");
@@ -38,9 +46,11 @@ export async function POST(req: Request) {
         other.history.unshift(`Received ${amount} OR from @${me.name}`);
       } else return fail("Unknown action.");
     }
-    writeFileSync(FILE, JSON.stringify(db));
+    await redis.set("oriva-db", db);
     return Response.json({ user: db[address] });
   } catch {
-    return fail("Something went wrong.");
+    return fail("Server error. Check the database connection.");
+  } finally {
+    if (locked) await redis.del("oriva-lock");
   }
 }
