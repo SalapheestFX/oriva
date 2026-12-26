@@ -1,6 +1,6 @@
 import type { HDNodeWallet, Wallet } from "ethers";
 
-export type User = { name: string; points: number; lastMine: number; history: string[] };
+export type User = { name: string; points: number; lastMine: number; history: string[]; checkIn?: number };
 
 export async function call(wallet: Wallet | HDNodeWallet, action: string, extra: object = {}) {
   const message = JSON.stringify({ action, ...extra, time: Date.now() });

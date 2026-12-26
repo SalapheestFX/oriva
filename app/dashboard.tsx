@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import Activity from "./activity";
 import { Clock } from "lucide-react";
 import Mine from "./mine";
+import Tasks from "./tasks";
 import Token from "./token";
 import Profile from "./profile";
 import { UserRound } from "lucide-react";
@@ -45,6 +46,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
     }
   }
   useEffect(() => { refresh(); }, []);
+  useEffect(() => { const r = new URLSearchParams(location.search).get("ref"); if (r) localStorage.setItem("oriva-ref", r); }, []);
 
   async function send() {
     setBusy(true);
@@ -83,7 +85,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         <section className="card">
           <p>Choose your Oriva username</p>
           <input placeholder="username" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} />
-          <button className="primary" onClick={() => oriva("register", { name })}>Save username</button>
+          <button className="primary" onClick={() => oriva("register", { name, ref: localStorage.getItem("oriva-ref") })}>Save username</button>
         </section>
       )}
 
@@ -91,6 +93,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         <>
           <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
+          {user && <Tasks name={user.name} checkIn={user.checkIn} onCheck={() => oriva("checkin")} />}
           <p>{note}</p>
         </>
       ) : (
