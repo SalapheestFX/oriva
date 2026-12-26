@@ -142,3 +142,6 @@ button:disabled { opacity: .45; }
 .nav { max-width: 320px; }
 .nav { padding: 8px; }
 .nav button { height: 58px; place-content: center; }
+.nav { max-width: 280px; padding: 5px; }
+.nav button { height: 46px; padding: 4px; font-size: 10px; }
+.nav svg { width: 17px; height: 17px; }
