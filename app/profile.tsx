@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HDNodeWallet, Wallet } from "ethers";
+import Avatar from "./avatar";
 
 export default function Profile({ address, name }: { address: string; name?: string }) {
   const [password, setPassword] = useState("");
@@ -22,7 +23,7 @@ export default function Profile({ address, name }: { address: string; name?: str
   return (
     <>
       <section className="card">
-        <img src="/oriva-logo.svg" alt="OR" width={56} height={56} style={{ margin: "auto" }} />
+        <Avatar address={address} size={88} upload />
         <h2>{name ? `@${name}` : "No username yet"}</h2>
         <p className="address">{address}</p>
         <button onClick={() => { navigator.clipboard.writeText(address); setNote("Address copied."); }}>Copy address</button>

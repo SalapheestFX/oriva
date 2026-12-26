@@ -8,6 +8,7 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import Avatar from "./avatar";
 import Toast from "./toast";
 import Scan from "./scan";
 import Review from "./review";
@@ -85,7 +86,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   return (
     <main className="dash">
       <header>
-        <img src="/oriva-logo.svg" alt="OR" width={30} height={30} />
+        <Avatar address={wallet.address} size={34} />
         <select className="net" value={net} onChange={(e) => { setNet(e.target.value as "sepolia" | "oriva"); setPanel(null); setTo(""); setAmount(""); setNote(""); }}>
           <option value="sepolia">Sepolia</option>
           <option value="oriva">Oriva</option>
