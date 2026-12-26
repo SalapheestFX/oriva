@@ -65,18 +65,18 @@ export async function POST(req: Request) {
           if (b && (b.refs ?? 0) < 20) {
             b.refs = (b.refs ?? 0) + 1;
             b.points += 5;
-            b.history = [`Referral bonus 5 OR from @${me.name}`, ...b.history].slice(0, 50);
+            b.history = [`Referral bonus 5 OR from @${me.name}|${time}`, ...b.history].slice(0, 50);
             tx.set(`user:${boss}`, b);
           }
         }
         me.points += 10;
         me.lastMine = Date.now();
-        me.history.unshift("Mined +10 OR");
+        me.history.unshift(`Mined +10 OR|${time}`);
       } else if (action === "checkin") {
         if (Date.now() - (me.checkIn ?? 0) < DAY) throw new Fail("Already checked in.");
         me.points += 2;
         me.checkIn = Date.now();
-        me.history.unshift("Daily check-in +2 OR");
+        me.history.unshift(`Daily check-in +2 OR|${time}`);
       } else if (action === "send") {
         const other = await find(to);
         if (!other || other === address) throw new Fail("Username not found.");
@@ -86,8 +86,8 @@ export async function POST(req: Request) {
         if (!o) throw new Fail("Username not found.");
         me.points -= amount;
         o.points += amount;
-        me.history.unshift(`Sent ${amount} OR to @${o.name}`);
-        o.history = [`Received ${amount} OR from @${me.name}`, ...o.history].slice(0, 50);
+        me.history.unshift(`Sent ${amount} OR to @${o.name}|${time}`);
+        o.history = [`Received ${amount} OR from @${me.name}|${time}`, ...o.history].slice(0, 50);
         tx.set(`user:${other}`, o);
       } else throw new Fail("Unknown action.");
     }

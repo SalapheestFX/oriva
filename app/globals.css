@@ -148,3 +148,9 @@ button:disabled { opacity: .45; }
 .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(2,35,25,.55); backdrop-filter: blur(6px); }
 .modal { width: 100%; max-width: 340px; display: grid; gap: 8px; justify-items: stretch; text-align: center; padding: 24px; border-radius: 28px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.55); backdrop-filter: blur(24px) saturate(180%); }
 .modal img { margin: auto; }
+.feed { gap: 0; text-align: left; }
+.item { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.18); color: white; text-decoration: none; }
+.item small { display: block; font-size: 11px; opacity: .7; }
+.badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.right { text-align: right; }
+.plus { color: #a8ffd4; }
