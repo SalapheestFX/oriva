@@ -1,0 +1,139 @@
+"use client";
+import { useEffect, useState } from "react";
+import { HDNodeWallet, Wallet, JsonRpcProvider, formatEther, parseEther, isAddress } from "ethers";
+import { ArrowUp, ArrowDown, RefreshCw, Wallet as WalletIcon, Pickaxe } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import History from "./history";
+import Mine from "./mine";
+import Token from "./token";
+import { call, User } from "./oriva";
+
+const provider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
+
+export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet }) {
+  const [tab, setTab] = useState<"wallet" | "mine">("wallet");
+  const [net, setNet] = useState<"sepolia" | "oriva">("sepolia");
+  const [balance, setBalance] = useState("…");
+  const [user, setUser] = useState<User | null>(null);
+  const [name, setName] = useState("");
+  const [panel, setPanel] = useState<"send" | "receive" | null>(null);
+  const [to, setTo] = useState("");
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const live = net === "sepolia";
+  const points = (user?.points ?? 0).toFixed(2);
+
+  async function oriva(action: string, extra?: object) {
+    try {
+      setUser(await call(wallet, action, extra));
+      setNote(action === "send" ? "Sent successfully." : "");
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }
+
+  async function refresh() {
+    oriva("me");
+    try {
+      setBalance(Number(formatEther(await provider.getBalance(wallet.address))).toFixed(4));
+    } catch {
+      setNote("Network error. Try refresh.");
+    }
+  }
+  useEffect(() => { refresh(); }, []);
+
+  async function send() {
+    setBusy(true);
+    setNote("Sending…");
+    if (!live) {
+      await oriva("send", { to: to.trim().replace("@", "").toLowerCase(), amount: Number(amount) });
+    } else if (!isAddress(to) || !(Number(amount) > 0)) {
+      setNote("Check the address and amount.");
+    } else {
+      try {
+        const tx = await wallet.connect(provider).sendTransaction({ to, value: parseEther(amount) });
+        await tx.wait();
+        await refresh();
+        setNote("Sent successfully.");
+      } catch {
+        setNote("Failed. Check your balance and network fee.");
+      }
+    }
+    setBusy(false);
+  }
+
+  const receive = live ? wallet.address : user ? `@${user.name}` : "";
+
+  return (
+    <main className="dash">
+      <header>
+        <img src="/oriva-logo.svg" alt="OR" width={30} height={30} />
+        <select className="net" value={net} onChange={(e) => { setNet(e.target.value as "sepolia" | "oriva"); setPanel(null); setTo(""); setAmount(""); setNote(""); }}>
+          <option value="sepolia">Sepolia</option>
+          <option value="oriva">Oriva</option>
+        </select>
+        <button className="lockbtn" onClick={() => location.reload()}>Lock</button>
+      </header>
+
+      {!user && (tab === "mine" || !live) && (
+        <section className="card">
+          <p>Choose your Oriva username</p>
+          <input placeholder="username" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} />
+          <button className="primary" onClick={() => oriva("register", { name })}>Save username</button>
+        </section>
+      )}
+
+      {tab === "mine" ? (
+        <>
+          <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
+          {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
+          <p>{note}</p>
+        </>
+      ) : (
+        <>
+          <section className="card">
+            <p>{!live && user ? `@${user.name}` : `${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}</p>
+            <h2>{live ? `${balance} ETH` : `${points} OR`}</h2>
+            {!live && <p>Test balance. Oriva chain is not live yet.</p>}
+          </section>
+          <div className="row">
+            <button disabled={!live && !user} onClick={() => setPanel("send")}><ArrowUp size={18} />Send</button>
+            <button disabled={!live && !user} onClick={() => setPanel("receive")}><ArrowDown size={18} />Receive</button>
+            <button onClick={refresh}><RefreshCw size={18} />Refresh</button>
+          </div>
+          {panel === "send" && (
+            <section className="card">
+              <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
+              <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <button className="primary" disabled={busy} onClick={send}>Send now</button>
+            </section>
+          )}
+          {panel === "receive" && (
+            <section className="card">
+              <div className="qr"><QRCodeSVG value={receive} size={160} marginSize={2} /></div>
+              <p className="address">{receive}</p>
+              <button className="primary" onClick={() => { navigator.clipboard.writeText(receive); setNote("Copied."); }}>Copy</button>
+            </section>
+          )}
+          <p>{note}</p>
+          <section className="card">
+            <p>Tokens</p>
+            <Token key={net} live={live} balance={balance} mined={points} address={wallet.address} />
+          </section>
+          {live ? <History address={wallet.address} refreshKey={balance} /> : (
+            <section className="card">
+              <h2>Activity</h2>
+              {user?.history.length ? user.history.slice(0, 10).map((h, i) => <p key={i}>{h}</p>) : <p>No transactions yet.</p>}
+            </section>
+          )}
+        </>
+      )}
+
+      <nav className="nav">
+        <button className={tab === "wallet" ? "on" : ""} onClick={() => setTab("wallet")}><WalletIcon size={20} />Wallet</button>
+        <button className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}><Pickaxe size={20} />Mine</button>
+      </nav>
+    </main>
+  );
+}
