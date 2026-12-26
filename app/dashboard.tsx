@@ -8,6 +8,7 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import Review from "./review";
 import Profile from "./profile";
 import { UserRound } from "lucide-react";
 import { call, User } from "./oriva";
@@ -121,10 +122,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
             <section className="card">
               <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
               <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              {ask === review && <p className="address">Send {amount} {live ? "ETH" : "OR"} to {to}?</p>}
-              <button className="primary" disabled={busy || !to || !amount} onClick={() => { if (ask !== review) return setAsk(review); setAsk(""); send(); }}>
-                {busy ? "Sending…" : ask === review ? "Confirm send" : "Review"}
-              </button>
+              <Review amount={amount} symbol={live ? "ETH" : "OR"} to={to} busy={busy} onConfirm={send} />
             </section>
           )}
           {panel === "receive" && (
