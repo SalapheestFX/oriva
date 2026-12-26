@@ -8,6 +8,8 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import Tokens, { TOKENS, ERC20 } from "./tokens";
+import { Contract, parseUnits } from "ethers";
 import Avatar from "./avatar";
 import Toast from "./toast";
 import Scan from "./scan";
@@ -29,6 +31,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [asset, setAsset] = useState("ETH");
   const [ask, setAsk] = useState("");
   const review = `${net}|${to}|${amount}`;
   useEffect(() => {
@@ -79,7 +82,9 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
       setNote("Check the address and amount.");
     } else {
       try {
-        const tx = await wallet.connect(provider).sendTransaction({ to, value: parseEther(amount) });
+        const signer = wallet.connect(provider);
+        const t = TOKENS.find((x) => x.symbol === asset);
+        const tx = t ? await new Contract(t.address, ERC20, signer).getFunction("transfer")(to, parseUnits(amount, t.decimals)) : await signer.sendTransaction({ to, value: parseEther(amount) });
         await tx.wait();
         await refresh();
         setNote("Sent successfully.");
@@ -95,7 +100,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   return (
     <main className="dash">
       <header>
-        <Avatar address={wallet.address} size={34} />
+        <button className="me" aria-label="Open profile" onClick={() => setTab("profile")}><Avatar address={wallet.address} size={34} /></button>
         <select className="net" value={net} onChange={(e) => { setNet(e.target.value as "sepolia" | "oriva"); setPanel(null); setTo(""); setAmount(""); setNote(""); }}>
           <option value="sepolia">Sepolia</option>
           <option value="oriva">Oriva</option>
@@ -132,10 +137,11 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           </div>
           {panel === "send" && (
             <section className="card">
+              {live && <select className="net" value={asset} onChange={(e) => setAsset(e.target.value)}>{["ETH", ...TOKENS.map((t) => t.symbol)].map((s) => <option key={s}>{s}</option>)}</select>}
               <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
               <Scan onResult={(v) => setTo(live ? v.match(/0x[a-fA-F0-9]{40}/)?.[0] ?? "" : v)} />
-              <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              <Review wallet={wallet} amount={amount} symbol={live ? "ETH" : "OR"} to={to} busy={busy} onConfirm={send} />
+              <input placeholder={live ? `Amount (${asset})` : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Review wallet={wallet} amount={amount} symbol={live ? asset : "OR"} to={to} busy={busy} onConfirm={send} />
             </section>
           )}
           {panel === "receive" && (
@@ -149,6 +155,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <section className="card">
             <p>Tokens</p>
             <Token key={net} live={live} balance={balance} mined={points} address={wallet.address} />
+            {live && <Tokens address={wallet.address} refreshKey={balance} />}
           </section>
         </>
       )}
