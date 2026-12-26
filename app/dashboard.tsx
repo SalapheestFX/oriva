@@ -118,7 +118,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
 
       {tab === "activity" ? <Activity live={live} address={wallet.address} balance={balance} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} name={user?.name} /> : tab === "mine" ? (
         <>
-          <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
+          <section className="card"><p>Mined balance</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
           {user && <Tasks name={user.name} checkIn={user.checkIn} onCheck={() => oriva("checkin")} />}
           <Toast text={note} onDone={() => setNote("")} />
@@ -128,7 +128,6 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <section className="card">
             <p>{!live && user ? `@${user.name}` : `${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}</p>
             <h2>{live && balance === "…" ? <span className="spin" /> : live ? `${balance} ETH` : `${points} OR`}</h2>
-            {!live && <p>Test balance. Oriva chain is not live yet.</p>}
           </section>
           <div className="row">
             <button disabled={!live && !user} onClick={() => setPanel("send")}><ArrowUp size={18} />Send</button>

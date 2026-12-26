@@ -9,7 +9,7 @@ export default function Token({ live, balance, mined, address }: Props) {
   const amount = live ? balance : mined;
   const info = live
     ? [["Name", "Sepolia Ether"], ["Network", "Sepolia testnet"], ["Chain ID", "11155111"], ["Decimals", "18"], ["Value", "Test coin, no real value"]]
-    : [["Name", "Oriva"], ["Network", "Oriva (not live yet)"], ["Source", "Mining points"], ["Value", "Test balance, no real value"]];
+    : [["Name", "Oriva"], ["Network", "Oriva (not live yet)"], ["Source", "Mining points"], ["Value", "No monetary value"]];
 
   return (
     <>
