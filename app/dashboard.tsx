@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { HDNodeWallet, Wallet, JsonRpcProvider, formatEther, parseEther, isAddress } from "ethers";
 import { ArrowUp, ArrowDown, RefreshCw, Wallet as WalletIcon, Pickaxe } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import History from "./history";
+import Activity from "./activity";
+import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Token from "./token";
 import Profile from "./profile";
@@ -13,7 +14,7 @@ import { call, User } from "./oriva";
 const provider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
 
 export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet }) {
-  const [tab, setTab] = useState<"wallet" | "mine" | "profile">("wallet");
+  const [tab, setTab] = useState<"wallet" | "activity" | "mine" | "profile">("wallet");
   const [net, setNet] = useState<"sepolia" | "oriva">("sepolia");
   const [balance, setBalance] = useState("…");
   const [user, setUser] = useState<User | null>(null);
@@ -86,7 +87,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {tab === "profile" ? <Profile address={wallet.address} name={user?.name} /> : tab === "mine" ? (
+      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={balance} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} name={user?.name} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
@@ -123,17 +124,12 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
             <p>Tokens</p>
             <Token key={net} live={live} balance={balance} mined={points} address={wallet.address} />
           </section>
-          {live ? <History address={wallet.address} refreshKey={balance} /> : (
-            <section className="card">
-              <h2>Activity</h2>
-              {user?.history.length ? user.history.slice(0, 10).map((h, i) => <p key={i}>{h}</p>) : <p>No transactions yet.</p>}
-            </section>
-          )}
         </>
       )}
 
       <nav className="nav">
         <button className={tab === "wallet" ? "on" : ""} onClick={() => setTab("wallet")}><WalletIcon size={20} />Wallet</button>
+        <button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}><Clock size={20} />Activity</button>
         <button className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}><Pickaxe size={20} />Mine</button>
         <button className={tab === "profile" ? "on" : ""} onClick={() => setTab("profile")}><UserRound size={20} />Profile</button>
       </nav>

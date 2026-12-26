@@ -137,3 +137,5 @@ button:disabled { opacity: .45; }
   background: url(/secure.jpg) left top / auto 280% no-repeat, #0f8a61;
   background-blend-mode: multiply; }
 .nav { grid-template-columns: repeat(3,1fr); }
+.nav { grid-template-columns: repeat(4,1fr); border-radius: 999px; }
+.nav button { border-radius: 999px; padding: 8px 4px; }
