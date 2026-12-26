@@ -8,6 +8,8 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import Toast from "./toast";
+import Scan from "./scan";
 import Review from "./review";
 import Profile from "./profile";
 import { UserRound } from "lucide-react";
@@ -104,13 +106,13 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
           {user && <Tasks name={user.name} checkIn={user.checkIn} onCheck={() => oriva("checkin")} />}
-          <p>{note}</p>
+          <Toast text={note} onDone={() => setNote("")} />
         </>
       ) : (
         <>
           <section className="card">
             <p>{!live && user ? `@${user.name}` : `${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`}</p>
-            <h2>{live ? `${balance} ETH` : `${points} OR`}</h2>
+            <h2>{live && balance === "…" ? <span className="spin" /> : live ? `${balance} ETH` : `${points} OR`}</h2>
             {!live && <p>Test balance. Oriva chain is not live yet.</p>}
           </section>
           <div className="row">
@@ -121,6 +123,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           {panel === "send" && (
             <section className="card">
               <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
+              <Scan onResult={(v) => setTo(live ? v.match(/0x[a-fA-F0-9]{40}/)?.[0] ?? "" : v)} />
               <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
               <Review amount={amount} symbol={live ? "ETH" : "OR"} to={to} busy={busy} onConfirm={send} />
             </section>
@@ -132,7 +135,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
               <button className="primary" onClick={() => { navigator.clipboard.writeText(receive); setNote("Copied."); }}>Copy</button>
             </section>
           )}
-          <p>{note}</p>
+          <Toast text={note} onDone={() => setNote("")} />
           <section className="card">
             <p>Tokens</p>
             <Token key={net} live={live} balance={balance} mined={points} address={wallet.address} />
