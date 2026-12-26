@@ -173,3 +173,6 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 .avatar { border-radius: 50%; object-fit: cover; }
 .upload { display: grid; justify-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
 .upload .avatar { border: 2px solid rgba(255,255,255,.7); }
+.unlock { margin: 0 auto auto; }
+.unlock .avatar { border: 2px solid rgba(255,255,255,.8); }
+.page:has(.unlock)::after { display: none; }

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { HDNodeWallet, Wallet as Ethers } from "ethers";
+import { getAddress } from "ethers";
+import Avatar from "./avatar";
 import Dashboard from "./dashboard";
 
 const KEY = "oriva-wallet";
@@ -46,6 +48,7 @@ export default function Wallet({ mode, back }: Props) {
 
   return (
     <main className="page">
+      {saved && <div className="unlock"><Avatar address={getAddress("0x" + JSON.parse(saved).address)} size={88} /></div>}
       <h2>{saved ? "Unlock your wallet" : mode === "create" ? "Create a password" : "Import wallet"}</h2>
       {!saved && mode === "import" && (
         <textarea rows={3} placeholder="Recovery phrase" value={phrase} onChange={(e) => setPhrase(e.target.value)} />
