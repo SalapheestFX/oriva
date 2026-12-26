@@ -136,3 +136,4 @@ button:disabled { opacity: .45; }
 .page::before, .dash::before {
   background: url(/secure.jpg) left top / auto 280% no-repeat, #0f8a61;
   background-blend-mode: multiply; }
+.nav { grid-template-columns: repeat(3,1fr); }

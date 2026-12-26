@@ -6,12 +6,14 @@ import { QRCodeSVG } from "qrcode.react";
 import History from "./history";
 import Mine from "./mine";
 import Token from "./token";
+import Profile from "./profile";
+import { UserRound } from "lucide-react";
 import { call, User } from "./oriva";
 
 const provider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
 
 export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet }) {
-  const [tab, setTab] = useState<"wallet" | "mine">("wallet");
+  const [tab, setTab] = useState<"wallet" | "mine" | "profile">("wallet");
   const [net, setNet] = useState<"sepolia" | "oriva">("sepolia");
   const [balance, setBalance] = useState("…");
   const [user, setUser] = useState<User | null>(null);
@@ -76,7 +78,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         <button className="lockbtn" onClick={() => location.reload()}>Lock</button>
       </header>
 
-      {!user && (tab === "mine" || !live) && (
+      {!user && (tab !== "wallet" || !live) && (
         <section className="card">
           <p>Choose your Oriva username</p>
           <input placeholder="username" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} />
@@ -84,7 +86,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {tab === "mine" ? (
+      {tab === "profile" ? <Profile address={wallet.address} name={user?.name} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance (test)</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
@@ -133,6 +135,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
       <nav className="nav">
         <button className={tab === "wallet" ? "on" : ""} onClick={() => setTab("wallet")}><WalletIcon size={20} />Wallet</button>
         <button className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}><Pickaxe size={20} />Mine</button>
+        <button className={tab === "profile" ? "on" : ""} onClick={() => setTab("profile")}><UserRound size={20} />Profile</button>
       </nav>
     </main>
   );
