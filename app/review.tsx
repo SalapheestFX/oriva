@@ -1,25 +1,46 @@
 "use client";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import type { HDNodeWallet, Wallet } from "ethers";
+import { request } from "./oriva";
 
-type Props = { amount: string; symbol: string; to: string; busy: boolean; onConfirm: () => void };
+type Props = { wallet: Wallet | HDNodeWallet; amount: string; symbol: string; to: string; busy: boolean; onConfirm: () => void };
 
-export default function Review({ amount, symbol, to, busy, onConfirm }: Props) {
+export default function Review({ wallet, amount, symbol, to, busy, onConfirm }: Props) {
   const [open, setOpen] = useState(false);
+  const [photo, setPhoto] = useState("/oriva-logo.svg");
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const isOr = symbol === "OR";
+  const name = to.trim().replace("@", "").toLowerCase();
+
+  async function show() {
+    setOpen(true);
+    setPhoto("/oriva-logo.svg");
+    setError("");
+    setReady(!isOr);
+    if (!isOr) return;
+    try {
+      const { found } = await request(wallet, "lookup", { name });
+      if (found.avatar) setPhoto(found.avatar);
+      setReady(true);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   return (
     <>
-      <button className="primary" disabled={busy || !to || !amount} onClick={() => setOpen(true)}>
-        {busy ? "Sending…" : "Review"}
-      </button>
+      <button className="primary" disabled={busy || !to || !amount} onClick={show}>{busy ? "Sending…" : "Review"}</button>
       {open && createPortal(
         <div className="overlay" onClick={() => setOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <img src="/oriva-logo.svg" alt="OR" width={44} height={44} />
+            <img className="avatar" src={photo} alt="" width={72} height={72} />
             <p>You are sending</p>
             <h2>{amount} {symbol}</h2>
-            <p>to</p>
-            <p className="address"><b>{to}</b></p>
-            <button className="primary" onClick={() => { setOpen(false); onConfirm(); }}>Confirm send</button>
+            <p className="address">to <b>{isOr ? `@${name}` : to}</b></p>
+            {error && <p>{error}</p>}
+            <button className="primary" disabled={!ready} onClick={() => { setOpen(false); onConfirm(); }}>{ready || error ? "Confirm send" : "Checking…"}</button>
             <button onClick={() => setOpen(false)}>Cancel</button>
           </div>
         </div>,

@@ -14,7 +14,7 @@ import Scan from "./scan";
 import Review from "./review";
 import Profile from "./profile";
 import { UserRound } from "lucide-react";
-import { call, User } from "./oriva";
+import { call, request, User } from "./oriva";
 
 const provider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com");
 
@@ -40,6 +40,15 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   }, []);
   const live = net === "sepolia";
   const points = (user?.points ?? 0).toFixed(2);
+  useEffect(() => {
+    const push = () => {
+      const image = localStorage.getItem(`oriva-avatar-${wallet.address}`);
+      if (image && user) request(wallet, "avatar", { image }).catch((e) => setNote(e.message));
+    };
+    push();
+    window.addEventListener("avatar", push);
+    return () => window.removeEventListener("avatar", push);
+  }, [user?.name]);
 
   async function oriva(action: string, extra?: object) {
     try {
@@ -126,7 +135,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
               <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
               <Scan onResult={(v) => setTo(live ? v.match(/0x[a-fA-F0-9]{40}/)?.[0] ?? "" : v)} />
               <input placeholder={live ? "Amount (ETH)" : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              <Review amount={amount} symbol={live ? "ETH" : "OR"} to={to} busy={busy} onConfirm={send} />
+              <Review wallet={wallet} amount={amount} symbol={live ? "ETH" : "OR"} to={to} busy={busy} onConfirm={send} />
             </section>
           )}
           {panel === "receive" && (

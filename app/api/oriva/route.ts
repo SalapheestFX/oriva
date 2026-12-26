@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     const { message, signature } = await req.json();
     const address = verifyMessage(message, signature);
-    const { action, name, to, amount, time, ref } = JSON.parse(message);
+    const { action, name, to, amount, time, ref, image } = JSON.parse(message);
     if (!(Math.abs(Date.now() - time) < 60000)) throw new Fail("Request expired. Check your phone time.");
 
     // one-time move from the old single record
@@ -43,6 +43,17 @@ export async function POST(req: Request) {
     }
 
     if (action === "me") return Response.json({ user: await get(address) });
+    if (action === "lookup") {
+      const a = await find(name);
+      if (!a) throw new Fail("Username not found.");
+      return Response.json({ found: { avatar: await redis.get<string>(`avatar:${a}`) } });
+    }
+    if (action === "avatar") {
+      if (!(await get(address))) throw new Fail("Choose a username first.");
+      if (typeof image !== "string" || image.length > 100000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) throw new Fail("Picture not accepted.");
+      await redis.set(`avatar:${address}`, image);
+      return Response.json({ ok: true });
+    }
     await lock(address);
     let me = await get(address);
     if (me && time <= me.lastTime) throw new Fail("Duplicate request.");
