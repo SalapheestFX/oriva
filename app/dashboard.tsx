@@ -138,7 +138,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           {panel === "send" && (
             <section className="card">
               {live && <select className="net" value={asset} onChange={(e) => setAsset(e.target.value)}>{["ETH", ...TOKENS.map((t) => t.symbol)].map((s) => <option key={s}>{s}</option>)}</select>}
-              <input placeholder={live ? "Recipient address" : "Recipient username"} value={to} onChange={(e) => setTo(e.target.value)} />
+              <input placeholder={live ? "Recipient address" : "Username or 0x address"} value={to} onChange={(e) => setTo(e.target.value)} />
               <Scan onResult={(v) => setTo(live ? v.match(/0x[a-fA-F0-9]{40}/)?.[0] ?? "" : v)} />
               <input placeholder={live ? `Amount (${asset})` : "Amount (OR)"} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
               <Review wallet={wallet} amount={amount} symbol={live ? asset : "OR"} to={to} busy={busy} onConfirm={send} />
@@ -148,6 +148,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
             <section className="card">
               <div className="qr"><QRCodeSVG value={receive} size={160} marginSize={2} /></div>
               <p className="address">{receive}</p>
+              {!live && <button onClick={() => { navigator.clipboard.writeText(wallet.address); setNote("Address copied."); }}>Copy wallet address</button>}
               <button className="primary" onClick={() => { navigator.clipboard.writeText(receive); setNote("Copied."); }}>Copy</button>
             </section>
           )}

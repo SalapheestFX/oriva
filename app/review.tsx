@@ -11,6 +11,7 @@ export default function Review({ wallet, amount, symbol, to, busy, onConfirm }: 
   const [photo, setPhoto] = useState("/oriva-logo.svg");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [label, setLabel] = useState("");
   const isOr = symbol === "OR";
   const name = to.trim().replace("@", "").toLowerCase();
 
@@ -18,11 +19,13 @@ export default function Review({ wallet, amount, symbol, to, busy, onConfirm }: 
     setOpen(true);
     setPhoto("/oriva-logo.svg");
     setError("");
+    setLabel("");
     setReady(!isOr);
     if (!isOr) return;
     try {
       const { found } = await request(wallet, "lookup", { name });
       if (found.avatar) setPhoto(found.avatar);
+      setLabel(found.name);
       setReady(true);
     } catch (e) {
       setError((e as Error).message);
@@ -38,7 +41,7 @@ export default function Review({ wallet, amount, symbol, to, busy, onConfirm }: 
             <img className="avatar" src={photo} alt="" width={72} height={72} />
             <p>You are sending</p>
             <h2>{amount} {symbol}</h2>
-            <p className="address">to <b>{isOr ? `@${name}` : to}</b></p>
+            <p className="address">to <b>{isOr ? (label ? `@${label}` : name) : to}</b></p>
             {error && <p>{error}</p>}
             <button className="primary" disabled={!ready} onClick={() => { setOpen(false); onConfirm(); }}>{ready || error ? "Confirm send" : "Checking…"}</button>
             <button onClick={() => setOpen(false)}>Cancel</button>

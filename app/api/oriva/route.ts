@@ -1,5 +1,5 @@
 import { Redis } from "@upstash/redis";
-import { verifyMessage } from "ethers";
+import { verifyMessage, getAddress, isAddress } from "ethers";
 
 type User = { name: string; points: number; lastMine: number; lastTime: number; history: string[]; ref?: string; refs?: number; checkIn?: number };
 const DAY = 86400000;
@@ -17,7 +17,11 @@ export async function POST(req: Request) {
     locks.push(`lock:${id}`);
   };
   const get = (address: string) => redis.get<User>(`user:${address}`);
-  const find = async (name: unknown) => typeof name === "string" && NAME.test(name) ? redis.get<string>(`name:${name}`) : null;
+  const find = async (name: unknown) => {
+    if (typeof name !== "string") return null;
+    if (isAddress(name)) return (await get(getAddress(name))) ? getAddress(name) : null;
+    return NAME.test(name) ? redis.get<string>(`name:${name}`) : null;
+  };
 
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
@@ -46,7 +50,7 @@ export async function POST(req: Request) {
     if (action === "lookup") {
       const a = await find(name);
       if (!a) throw new Fail("Username not found.");
-      return Response.json({ found: { avatar: await redis.get<string>(`avatar:${a}`) } });
+      return Response.json({ found: { name: (await get(a))?.name, avatar: await redis.get<string>(`avatar:${a}`) } });
     }
     if (action === "avatar") {
       if (!(await get(address))) throw new Fail("Choose a username first.");
