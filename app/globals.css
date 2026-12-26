@@ -177,3 +177,15 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 .unlock .avatar { border: 2px solid rgba(255,255,255,.8); }
 .page:has(.unlock)::after { display: none; }
 .me { padding: 0; border: 0; background: none; border-radius: 50%; line-height: 0; }
+.hero { justify-items: center; }
+.photo-wrap { position: relative; }
+.photo-wrap .upload span { display: none; }
+.cam { position: absolute; right: 0; bottom: 4px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: white; color: #05553c; pointer-events: none; }
+.pill { padding: 5px 14px; border-radius: 999px; font-size: 12px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; }
+.stats b { display: block; font-size: 18px; }
+.stats small { opacity: .7; }
+.menu { gap: 0; padding: 6px 16px; text-align: left; }
+.menu > button, .menu > a { display: grid; grid-template-columns: 24px 1fr 16px; align-items: center; gap: 10px; padding: 14px 0; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.16); border-radius: 0; color: white; text-align: left; text-decoration: none; font-weight: 600; }
+.menu > :last-child { border-bottom: 0; }
+.reveal { display: grid; gap: 8px; padding: 12px 0; }

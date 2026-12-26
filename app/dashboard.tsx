@@ -116,7 +116,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={balance} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} name={user?.name} /> : tab === "mine" ? (
+      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={balance} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
