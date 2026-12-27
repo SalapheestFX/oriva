@@ -193,3 +193,4 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 :root[data-theme="dark"] body { background: linear-gradient(170deg, #020b08, #0a2b20); }
 :root[data-theme="dark"] .slide:not(:nth-child(3)) { background: linear-gradient(170deg, #020b08, #0a3326); }
 :root[data-theme="dark"] .slide:nth-child(3), :root[data-theme="dark"] .page::before, :root[data-theme="dark"] .dash::before { background-color: #06241a; }
+.spinning { animation: spin .8s linear infinite; }

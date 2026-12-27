@@ -31,6 +31,20 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  async function reload() {
+    setSpinning(true);
+    try {
+      const [value] = await Promise.all([provider.getBalance(wallet.address), call(wallet, "me").then(setUser), new Promise((r) => setTimeout(r, 700))]);
+      setBalance(Number(formatEther(value)).toFixed(4));
+      setTick((t) => t + 1);
+      setNote("Balances updated.");
+    } catch {
+      setNote("Could not refresh. Try again.");
+    }
+    setSpinning(false);
+  }
   const [asset, setAsset] = useState("ETH");
   const [ask, setAsk] = useState("");
   const review = `${net}|${to}|${amount}`;
@@ -116,7 +130,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={balance} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
+      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={`${balance}-${tick}`} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
@@ -132,7 +146,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <div className="row">
             <button disabled={!live && !user} onClick={() => setPanel("send")}><ArrowUp size={18} />Send</button>
             <button disabled={!live && !user} onClick={() => setPanel("receive")}><ArrowDown size={18} />Receive</button>
-            <button onClick={refresh}><RefreshCw size={18} />Refresh</button>
+            <button disabled={spinning} onClick={reload}><RefreshCw size={18} className={spinning ? "spinning" : ""} />{spinning ? "Updating…" : "Refresh"}</button>
           </div>
           {panel === "send" && (
             <section className="card">
@@ -155,7 +169,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <section className="card">
             <p>Tokens</p>
             <Token key={net} live={live} balance={balance} mined={points} address={wallet.address} />
-            {live && <Tokens address={wallet.address} refreshKey={balance} />}
+            {live && <Tokens address={wallet.address} refreshKey={`${balance}-${tick}`} />}
           </section>
         </>
       )}
