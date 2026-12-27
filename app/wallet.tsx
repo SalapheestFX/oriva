@@ -3,7 +3,6 @@ import { useState } from "react";
 import { HDNodeWallet, Wallet as Ethers } from "ethers";
 import { getAddress } from "ethers";
 import Avatar from "./avatar";
-import { bioReady, bioUnlock } from "./bio";
 import Dashboard from "./dashboard";
 
 const KEY = "oriva-wallet";
@@ -57,7 +56,6 @@ export default function Wallet({ mode, back }: Props) {
       <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
       <button className="primary" onClick={() => submit()}>Continue</button>
       <button onClick={back}>Back</button>
-      {saved && bioReady() && <button onClick={async () => { try { await submit(await bioUnlock()); } catch { setNote("Fingerprint failed. Use your password."); } }}>Unlock with fingerprint</button>}
       {saved && <button onClick={() => { if (confirm("Remove this wallet from this phone? Without your recovery phrase you will lose access.")) { localStorage.removeItem(KEY); location.reload(); } }}>Forgot password</button>}
       <p>{note}</p>
     </main>
