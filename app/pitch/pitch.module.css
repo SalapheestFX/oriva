@@ -26,3 +26,7 @@
 .actions span { padding: 12px 0; border-radius: 14px; background: rgba(255,255,255,.14); }
 .orb { width: 120px; height: 120px; }
 @keyframes slide { 0%, 27% { transform: translateX(0); } 33%, 60% { transform: translateX(-33.3333%); } 66%, 94% { transform: translateX(-66.6667%); } 100% { transform: translateX(0); } }
+.screen { text-align: center; overflow: hidden; }
+.cover { object-position: center top; }
+.zoom { position: absolute; inset: 0; background: url(/reward.jpg) left top / auto 250% no-repeat, #0f8a61; background-blend-mode: multiply; }
+.gift { position: relative; width: 110px; margin-bottom: 90px; }
