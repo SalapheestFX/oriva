@@ -1,0 +1,14 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.orivawallet.twa",
+        "sha256_cert_fingerprints": ["DC:FE:D0:CE:FE:65:DF:43:3A:4B:74:6D:88:73:08:9C:2C:E4:D4:1E:93:D9:78:0D:BC:28:0F:6D:E1:BA:C6:6A"]
+      }
+    }]
+
+
+
+
+
+
