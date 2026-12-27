@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { formatEther, formatUnits } from "ethers";
 import { ArrowUpRight, ArrowDownLeft, Pickaxe, CalendarCheck, Gift } from "lucide-react";
 import { TOKENS } from "./tokens";
+import { createPortal } from "react-dom";
 
 type Row = { Icon: typeof Gift; title: string; sub: string; amount: string; plus: boolean; time: number; link?: string };
 type Props = { live: boolean; address: string; balance: string; history?: string[] };
@@ -39,6 +40,8 @@ function chainRow(address: string, t: any, amount: string, hash: string): Row {
 export default function Activity({ live, address, balance, history = [] }: Props) {
   const [chain, setChain] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [picked, setPicked] = useState<Row | null>(null);
 
   useEffect(() => {
     if (!live) return;
@@ -64,19 +67,36 @@ export default function Activity({ live, address, balance, history = [] }: Props
       .catch(() => { setError("Could not load history."); setChain([]); });
   }, [live, address, balance]);
 
-  const rows = live ? (chain ?? []).slice(0, 20) : history.map(orRow);
+  const all = live ? (chain ?? []).slice(0, 50) : history.map(orRow);
+  const tabs = live ? ["All", "Sent", "Received"] : ["All", "Sent", "Received", "Rewards"];
+  const active = tabs.includes(filter) ? filter : "All";
+  const rows = all.filter((r) => active === "All" || (active === "Rewards" ? !["Sent", "Received"].includes(r.title) : r.title === active));
 
   return (
     <section className="card feed">
       <h2>Activity</h2>
+      <div className="filters">{tabs.map((f) => <button key={f} className={active === f ? "on" : ""} onClick={() => setFilter(f)}>{f}</button>)}</div>
       {live && !chain ? <p>Loading…</p> : !rows.length && <p>{(live && error) || "No transactions yet."}</p>}
-      {rows.map(({ Icon, title, sub, amount, plus, time, link }, i) => (
-        <a className="item" key={i} href={link} target="_blank" rel="noreferrer">
+      {rows.map(({ Icon, title, sub, amount, plus, time }, i) => (
+        <button className="item" key={i} onClick={() => setPicked(rows[i])}>
           <span className="badge"><Icon size={17} /></span>
           <span><b>{title}</b><small>{sub}</small></span>
           <span className="right"><b className={plus ? "plus" : ""}>{plus ? "+" : "−"}{amount}</b><small>{time ? day(time) : ""}</small></span>
-        </a>
+        </button>
       ))}
+      {picked && createPortal(
+        <div className="overlay" onClick={() => setPicked(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <p>{picked.title}</p>
+            <h2>{picked.plus ? "+" : "−"}{picked.amount}</h2>
+            <p>{picked.sub}</p>
+            <small>{picked.time ? day(picked.time) : "Date not recorded"}</small>
+            {picked.link && <a className="view" href={picked.link} target="_blank" rel="noreferrer">View on explorer</a>}
+            <button onClick={() => setPicked(null)}>Close</button>
+          </div>
+        </div>,
+        document.body
+      )}
     </section>
   );
 }
