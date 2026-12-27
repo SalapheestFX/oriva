@@ -202,3 +202,4 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 .filters .on { background: white; color: #05553c; }
 .dash .feed button.item { width: 100%; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.18); border-radius: 0; box-shadow: none; backdrop-filter: none; text-align: left; }
 .view { color: white; }
+.cta { display: block; text-align: center; padding: 12px; border-radius: 999px; background: white; color: #05553c !important; font-weight: 700; text-decoration: none; }
