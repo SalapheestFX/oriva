@@ -1,30 +1,53 @@
 import type { Metadata } from "next";
+import { Wallet, AtSign, Gift, Globe } from "lucide-react";
+import s from "./pitch.module.css";
 
-export const metadata: Metadata = { title: "Oriva: the pitch", description: "A mobile-first crypto wallet built in Nigeria." };
+export const metadata: Metadata = { title: "Oriva: crypto made simple", description: "A mobile-first crypto wallet built in Nigeria." };
 
-const blocks = [
-  { title: "The problem", points: ["Crypto wallets can feel confusing to new users.", "Long wallet addresses are easy to get wrong."] },
-  { title: "The solution", points: ["A simple mobile-first wallet.", "Send OR points to a @username, and see their photo before confirming."] },
-  { title: "Live today (early preview)", points: ["Create or import a standard wallet.", "ETH, USDC and LINK on Sepolia.", "BNB Chain and Ethereum balances and receiving.", "OR points: mining, daily check-in and referrals."] },
-  { title: "Planned, not live yet", points: ["Security audit, then real-money sending.", "Oriva Layer 1 blockchain.", "Naira cash-out through a licensed partner (demo screen only today)."] },
-  { title: "Looking for", points: ["Early testers.", "Licensed off-ramp partners.", "Developers to review our security."] },
+const features = [
+  { Icon: Wallet, title: "Your own wallet", text: "Standard recovery phrase that works in other wallets." },
+  { Icon: AtSign, title: "Send by username", text: "See a name and photo before you confirm OR." },
+  { Icon: Gift, title: "Earn OR points", text: "Daily mining, check-in and referrals." },
+  { Icon: Globe, title: "Multiple networks", text: "View BNB Chain, Ethereum and Sepolia." },
+];
+
+const roadmap = [
+  ["Live", "Early-preview wallet, OR points and usernames"],
+  ["Next", "Security review and user feedback"],
+  ["Later", "Real-money sending and Oriva blockchain"],
+  ["Exploring", "Naira cash-out with a licensed partner"],
 ];
 
 export default function Pitch() {
   return (
-    <main className="legal">
-      <img src="/oriva-logo.svg" alt="Oriva" width={72} height={72} style={{ margin: "auto" }} />
-      <h2 style={{ textAlign: "center" }}>Oriva Wallet</h2>
-      <p style={{ textAlign: "center" }}>Crypto made simple, starting on your phone.</p>
-      {blocks.map((b) => (
-        <section className="card" key={b.title}>
-          <h2>{b.title}</h2>
-          {b.points.map((p) => <p key={p}>{p}</p>)}
-        </section>
-      ))}
-      <a className="cta" href="/">Try the preview</a>
-      <p>Contact: salapheest@gmail.com</p>
-      <small>OR points have no monetary value. This is not an investment offer.</small>
+    <main className={s.page}>
+      <nav className={s.bar}>
+        <span><img src="/oriva-logo.svg" alt="" width={28} height={28} />Oriva</span>
+        <a href="/">Open app</a>
+      </nav>
+      <header className={s.hero}>
+        <small>EARLY PREVIEW · BUILT IN NIGERIA</small>
+        <h1>Crypto made simple, right from your phone.</h1>
+        <p>Oriva is a friendly wallet where sending points is as easy as typing a username.</p>
+        <a className={s.button} href="/">Try the preview</a>
+        <img className={s.shot} src="/send.png" alt="A person using a phone" />
+      </header>
+      <h2>What you can do</h2>
+      <div className={s.grid}>
+        {features.map(({ Icon, title, text }) => (
+          <article key={title}><Icon size={22} /><b>{title}</b><p>{text}</p></article>
+        ))}
+      </div>
+      <h2>Roadmap</h2>
+      <ol className={s.road}>
+        {roadmap.map(([tag, text]) => <li key={tag}><b>{tag}</b><span>{text}</span></li>)}
+      </ol>
+      <section className={s.join}>
+        <h2>Build with us</h2>
+        <p>We are looking for early testers, security reviewers and licensed off-ramp partners.</p>
+        <a className={s.button} href="mailto:salapheest@gmail.com">Contact us</a>
+      </section>
+      <small className={s.fine}>OR points have no monetary value. Do not store real funds in this preview. This is not an investment offer.</small>
     </main>
   );
 }
