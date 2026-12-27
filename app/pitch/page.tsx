@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Wallet, AtSign, Gift, Globe } from "lucide-react";
 import s from "./pitch.module.css";
+import Preview from "./preview";
 
 export const metadata: Metadata = { title: "Oriva: crypto made simple", description: "A mobile-first crypto wallet built in Nigeria." };
 
@@ -26,11 +27,11 @@ export default function Pitch() {
         <a href="/">Open app</a>
       </nav>
       <header className={s.hero}>
-        <small>EARLY PREVIEW · BUILT IN NIGERIA</small>
+        <small>Early preview · Built in Nigeria</small>
         <h1>Crypto made simple, right from your phone.</h1>
         <p>Oriva is a friendly wallet where sending points is as easy as typing a username.</p>
         <a className={s.button} href="/">Try the preview</a>
-        <img className={s.shot} src="/send.png" alt="A person using a phone" />
+        <Preview />
       </header>
       <h2>What you can do</h2>
       <div className={s.grid}>

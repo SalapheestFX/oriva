@@ -1,6 +1,6 @@
 "use client";
 import Wallet from "./wallet";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const Logo = ({ size = 28, className = "" }) => (
   <img className={className} src="/oriva-logo.svg" alt="OR" width={size} height={size} />
@@ -14,6 +14,13 @@ const slides = [
 
 export default function Home() {
   const [active, setActive] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const c = document.querySelector(".carousel");
+      if (c) c.scrollTo({ left: ((active + 1) % 3) * c.clientWidth, behavior: "smooth" });
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [active]);
   const [mode, setMode] = useState<"create" | "import" | null>(null);
   if (mode) return <Wallet mode={mode} back={() => setMode(null)} />;
   return (
