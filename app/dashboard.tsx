@@ -8,6 +8,7 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import MainHistory from "./mainhistory";
 import Mainnet from "./mainnet";
 import { Lock } from "lucide-react";
 import Tokens, { TOKENS, ERC20 } from "./tokens";
@@ -135,7 +136,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {isMain && tab === "wallet" ? <Mainnet key={net} net={net} address={wallet.address} /> : isMain && tab === "activity" ? <p>Activity for this network is coming soon.</p> : tab === "activity" ? <Activity live={live} address={wallet.address} balance={`${balance}-${tick}`} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
+      {isMain && tab === "wallet" ? <Mainnet key={net} net={net} address={wallet.address} /> : isMain && tab === "activity" ? <MainHistory key={net} net={net} address={wallet.address} /> : tab === "activity" ? <Activity live={live} address={wallet.address} balance={`${balance}-${tick}`} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
