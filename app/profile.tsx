@@ -3,6 +3,7 @@ import { useState } from "react";
 import { HDNodeWallet, Wallet } from "ethers";
 import { Copy, KeyRound, Gift, Info, FileText, Shield, Lock, ChevronRight, Camera } from "lucide-react";
 import Avatar from "./avatar";
+import Settings from "./settings";
 import type { User } from "./oriva";
 
 export default function Profile({ address, user }: { address: string; user: (User & { refs?: number }) | null }) {
@@ -41,6 +42,7 @@ export default function Profile({ address, user }: { address: string; user: (Use
       </section>
 
       <section className="card menu">
+        <Settings />
         {user && (
           <button onClick={() => copy(`${location.origin}/?ref=${user.name}`, "Invite link copied.")}><Gift size={18} />Invite friends<ChevronRight size={16} /></button>
         )}

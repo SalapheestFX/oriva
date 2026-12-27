@@ -189,3 +189,7 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 .menu > button, .menu > a { display: grid; grid-template-columns: 24px 1fr 16px; align-items: center; gap: 10px; padding: 14px 0; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.16); border-radius: 0; color: white; text-align: left; text-decoration: none; font-weight: 600; }
 .menu > :last-child { border-bottom: 0; }
 .reveal { display: grid; gap: 8px; padding: 12px 0; }
+.install { position: fixed; z-index: 25; top: 72px; right: 12px; background: white; color: #05553c; border-radius: 999px; padding: 8px 14px; }
+:root[data-theme="dark"] body { background: linear-gradient(170deg, #020b08, #0a2b20); }
+:root[data-theme="dark"] .slide:not(:nth-child(3)) { background: linear-gradient(170deg, #020b08, #0a3326); }
+:root[data-theme="dark"] .slide:nth-child(3), :root[data-theme="dark"] .page::before, :root[data-theme="dark"] .dash::before { background-color: #06241a; }
