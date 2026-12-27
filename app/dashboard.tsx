@@ -8,6 +8,7 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import Mainnet from "./mainnet";
 import { Lock } from "lucide-react";
 import Tokens, { TOKENS, ERC20 } from "./tokens";
 import { Contract, parseUnits } from "ethers";
@@ -23,7 +24,7 @@ const provider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.co
 
 export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet }) {
   const [tab, setTab] = useState<"wallet" | "activity" | "mine" | "profile">("wallet");
-  const [net, setNet] = useState<"sepolia" | "oriva">("sepolia");
+  const [net, setNet] = useState<"sepolia" | "oriva" | "bsc" | "eth">("sepolia");
   const [balance, setBalance] = useState("…");
   const [user, setUser] = useState<User | null>(null);
   const [name, setName] = useState("");
@@ -57,6 +58,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
     return () => { clearTimeout(t); events.forEach((e) => window.removeEventListener(e, reset)); };
   }, []);
   const live = net === "sepolia";
+  const isMain = net === "bsc" || net === "eth";
   const points = (user?.points ?? 0).toFixed(2);
   useEffect(() => {
     const push = () => {
@@ -116,14 +118,16 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
     <main className="dash">
       <header>
         <button className="me" aria-label="Open profile" onClick={() => setTab("profile")}><Avatar address={wallet.address} size={34} /></button>
-        <select className="net" value={net} onChange={(e) => { setNet(e.target.value as "sepolia" | "oriva"); setPanel(null); setTo(""); setAmount(""); setNote(""); }}>
+        <select className="net" value={net} onChange={(e) => { setNet(e.target.value as "sepolia" | "oriva" | "bsc" | "eth"); setPanel(null); setTo(""); setAmount(""); setNote(""); }}>
+          <option value="bsc">BNB Chain</option>
+          <option value="eth">Ethereum</option>
           <option value="sepolia">Sepolia</option>
           <option value="oriva">Oriva</option>
         </select>
         <button className="lockbtn" aria-label="Lock wallet" title="Lock wallet" onClick={() => location.reload()}><Lock size={17} /></button>
       </header>
 
-      {!user && (tab !== "wallet" || !live) && (
+      {!user && (tab !== "wallet" || (!live && !isMain)) && (
         <section className="card">
           <p>Choose your Oriva username</p>
           <input placeholder="username" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} />
@@ -131,7 +135,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
         </section>
       )}
 
-      {tab === "activity" ? <Activity live={live} address={wallet.address} balance={`${balance}-${tick}`} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
+      {isMain && tab === "wallet" ? <Mainnet key={net} net={net} address={wallet.address} /> : isMain && tab === "activity" ? <p>Activity for this network is coming soon.</p> : tab === "activity" ? <Activity live={live} address={wallet.address} balance={`${balance}-${tick}`} history={user?.history} /> : tab === "profile" ? <Profile address={wallet.address} user={user} /> : tab === "mine" ? (
         <>
           <section className="card"><p>Mined balance</p><h2>{points} OR</h2></section>
           {user && <Mine last={user.lastMine} onMine={() => oriva("mine")} />}
