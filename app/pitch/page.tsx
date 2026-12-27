@@ -27,9 +27,9 @@ export default function Pitch() {
         <a href="/">Open app</a>
       </nav>
       <header className={s.hero}>
-        <small>Early preview · Built in Nigeria</small>
-        <h1>Crypto made simple, right from your phone.</h1>
-        <p>Oriva is a friendly wallet where sending points is as easy as typing a username.</p>
+        <small className={s.eyebrow}>Early preview · Built in Nigeria</small>
+        <h1>A simpler way to use crypto.</h1>
+        <p className={s.lead}>A mobile-first wallet designed for clarity. Send OR to a username and confirm who you are paying before it leaves.</p>
         <a className={s.button} href="/">Try the preview</a>
         <Preview />
       </header>

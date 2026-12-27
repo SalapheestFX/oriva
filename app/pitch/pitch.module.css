@@ -30,3 +30,6 @@
 .cover { object-position: center top; }
 .zoom { position: absolute; inset: 0; background: url(/reward.jpg) left top / auto 250% no-repeat, #0f8a61; background-blend-mode: multiply; }
 .gift { position: relative; width: 110px; margin-bottom: 90px; }
+.eyebrow { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); font-size: 12px; }
+.hero h1 { max-width: 14ch; font-size: clamp(32px, 9vw, 52px); letter-spacing: -0.03em; }
+.lead { max-width: 36ch; font-size: 15px; opacity: .85; line-height: 1.6; }
