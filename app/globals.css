@@ -194,3 +194,5 @@ h1, h2, .balance { font-weight: 700; letter-spacing: -0.01em; }
 :root[data-theme="dark"] .slide:not(:nth-child(3)) { background: linear-gradient(170deg, #020b08, #0a3326); }
 :root[data-theme="dark"] .slide:nth-child(3), :root[data-theme="dark"] .page::before, :root[data-theme="dark"] .dash::before { background-color: #06241a; }
 .spinning { animation: spin .8s linear infinite; }
+.dash header .lockbtn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 8px rgba(255,255,255,.35); }
+.dash header .lockbtn:active { background: white; color: #05553c; transform: scale(.92); }

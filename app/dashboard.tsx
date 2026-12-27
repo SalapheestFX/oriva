@@ -8,6 +8,7 @@ import { Clock } from "lucide-react";
 import Mine from "./mine";
 import Tasks from "./tasks";
 import Token from "./token";
+import { Lock } from "lucide-react";
 import Tokens, { TOKENS, ERC20 } from "./tokens";
 import { Contract, parseUnits } from "ethers";
 import Avatar from "./avatar";
@@ -119,7 +120,7 @@ export default function Dashboard({ wallet }: { wallet: Wallet | HDNodeWallet })
           <option value="sepolia">Sepolia</option>
           <option value="oriva">Oriva</option>
         </select>
-        <button className="lockbtn" onClick={() => location.reload()}>Lock</button>
+        <button className="lockbtn" aria-label="Lock wallet" title="Lock wallet" onClick={() => location.reload()}><Lock size={17} /></button>
       </header>
 
       {!user && (tab !== "wallet" || !live) && (
